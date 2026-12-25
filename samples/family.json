@@ -1,0 +1,53 @@
+{
+  "note": "Everything here is invented. Bharat Loom Mills Limited and the Kondapalli family do not exist. The share count 490 is a misread digit planted on purpose, to show how the number check works.",
+  "facts": {
+    "owner_alive": "no", "joint_holder_alive": "no", "nominee": "no", "dispute": "no", "certificate_lost": "no", "minor_heir": "no", "foreign": "no",
+    "succession_paper": "none", "name_changed_by_marriage": "no", "company_changed": "no", "location": "company", "price_paise": 41250, "exchange": "NSE", "heirs_complete": "yes"
+  },
+  "heirs": [
+    {"name": "Kondapalli Arun", "age": 34, "relation": "child", "address": "Flat 4, Lake View Apartments, Sample Nagar, Hyderabad 500001", "is_claimant": true},
+    {"name": "Kondapalli Meena", "age": 31, "relation": "child", "address": "18 Station Road, Sample Town 530001", "is_claimant": false}
+  ],
+  "documents": [
+    {"paper": "certificate_front", "type": "share_certificate", "side": "front", "role": "holder", "fields": {
+      "company_name": {"read": "BHARAT LOOM MILLS LIMITED", "confidence": 0.98, "confirmed": true},
+      "holder_name": {"read": "K. VENKAT RAO", "confidence": 0.96, "confirmed": true},
+      "joint_holder_names": {"read": [], "confidence": 0.9, "confirmed": true},
+      "relative_name": {"read": "K. SUBBA RAO", "confidence": 0.94, "confirmed": true},
+      "holder_address": {"read": "12 Temple Street, Sample Town 530001", "confidence": 0.91, "confirmed": true},
+      "folio_number": {"read": "K-00417", "confidence": 0.95, "confirmed": true},
+      "certificate_number": {"read": "08231", "confidence": 0.97, "confirmed": true},
+      "distinctive_ranges": {"read": [{"from": "0012501", "to": "0013000"}], "confidence": 0.93, "confirmed": true},
+      "number_of_shares": {"read": 490, "confidence": 0.58, "confirmed": false},
+      "issue_date": {"read": "1987-08-14", "confidence": 0.92, "confirmed": true}
+    }},
+    {"paper": "certificate_back", "type": "share_certificate", "side": "back", "role": "holder", "fields": {
+      "transfers": {"read": [], "confidence": 0.95, "confirmed": true}
+    }},
+    {"paper": "death_certificate", "type": "death_certificate", "side": "front", "role": "holder", "fields": {
+      "name": {"read": "KONDAPALLI VENKATA RAO", "confidence": 0.97, "confirmed": true},
+      "relative_name": {"read": "KONDAPALLI SUBBA RAO", "confidence": 0.95, "confirmed": true},
+      "date_of_death": {"read": "2019-03-03", "confidence": 0.96, "confirmed": true},
+      "address": {"read": "12 Temple Street, Sample Town 530001", "confidence": 0.93, "confirmed": true},
+      "registration_number": {"read": "SPECIMEN/2019/0117", "confidence": 0.94, "confirmed": true}
+    }},
+    {"paper": "claimant_pan", "type": "pan", "side": "front", "role": "claimant", "fields": {
+      "name": {"read": "KONDAPALLI ARUN", "confidence": 0.98, "confirmed": true},
+      "relative_name": {"read": "KONDAPALLI VENKATA RAO", "confidence": 0.97, "confirmed": true},
+      "date_of_birth": {"read": "1992-06-21", "confidence": 0.96, "confirmed": true},
+      "id_number": {"read": "ABCDE1234F", "confidence": 0.97, "confirmed": true}
+    }}
+  ],
+  "extra": [
+    {"paper": "owner_licence", "type": "driving_licence", "side": "front", "role": "holder", "fields": {
+      "name": {"read": "KONDAPALLI VENKATA RAO", "confidence": 0.97, "confirmed": true},
+      "relative_name": {"read": "K. SUBBA RAO", "confidence": 0.95, "confirmed": true},
+      "date_of_birth": {"read": "1941-01-09", "confidence": 0.95, "confirmed": true}
+    }},
+    {"paper": "client_master_list", "type": "client_master_list", "side": "front", "role": "claimant", "fields": {
+      "name": {"read": "KONDAPALLI ARUN", "confidence": 0.98, "confirmed": true},
+      "relative_name": {"read": "KONDAPALLI VENKATA RAO", "confidence": 0.96, "confirmed": true},
+      "date_of_birth": {"read": "1992-06-21", "confidence": 0.96, "confirmed": true}
+    }}
+  ]
+}

@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+sqlmodel
+cryptography
+pillow
+pypdfium2
+python-docx
+sarvamai>=0.1.52,<0.2

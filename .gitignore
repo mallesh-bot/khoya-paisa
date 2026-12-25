@@ -1,0 +1,15 @@
+# secrets and people's papers must never reach a public repo
+.env
+.env.*
+!.env.example
+backend/data/
+*.key
+private/
+
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.tsbuildinfo
+.claude/settings.local.json

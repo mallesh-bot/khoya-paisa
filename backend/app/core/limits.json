@@ -1,0 +1,10 @@
+{
+  "transmission": {
+    "applies_from": "2026-08-22",
+    "holding": "physical, per listed company",
+    "quick_paise": 1000000,
+    "simplified_paise": 100000000,
+    "source": "SEBI circular on transmission of securities, 23 July 2026, pages 2 and 6"
+  },
+  "duplicate_certificate_police_report_above_paise": 100000000
+}
