@@ -50,8 +50,8 @@ def fields_for(kind, side):
 LEADS = {
     "type": "object", "required": ["leads"], "additionalProperties": False,
     "properties": {"leads": {"type": "array", "items": {
-        "type": "object", "required": ["kind", "value", "quote", "certain"], "additionalProperties": False,
+        "type": "object", "required": ["quote", "kind", "value", "certain"], "additionalProperties": False,
         "properties": {
-            "kind": {"type": "string", "enum": ["company", "bank", "employer", "place", "year", "person", "name_spelling"]},
-            "value": {"type": "string"}, "quote": {"type": "string"}, "certain": {"type": "boolean"}}}}},
+            "quote": {"type": "string"}, "kind": {"type": "string", "enum": ["company", "bank", "employer", "place", "year", "person", "name_spelling"]},
+            "value": {"type": "string"}, "certain": {"type": "boolean"}}}}},
 }

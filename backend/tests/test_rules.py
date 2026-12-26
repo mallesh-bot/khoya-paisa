@@ -208,12 +208,52 @@ def test_when_a_file_cannot_be_made_the_reason_is_always_listed(facts, code):
     assert open_codes(result) == [code] and result["open_items"] == 1
 
 
+@pytest.mark.parametrize("answer", ["yes", "unknown"])
+def test_r22_a_split_changes_the_value_and_the_route(answer):
+    case = fixed_case()
+    case["facts"]["shares_changed"] = answer
+    assert open_codes(run(case)) == ["R22"]
+    case["facts"]["shares_now"] = 5000
+    result = run(case)
+    assert result["route"]["value_paise"] == 5000 * 41250 and result["route"]["code"] == "ABOVE_LIMIT"
+    assert "R22" not in open_codes(result) and "R18" in open_codes(result), "ten times the shares needs the full route"
+
+
+def test_an_old_count_is_ignored_when_nothing_changed():
+    case = fixed_case()
+    case["facts"].update(shares_changed="no", shares_now=5000)
+    assert run(case)["route"]["value_paise"] == 500 * 41250
+
+
+def test_the_share_change_question_cannot_be_skipped():
+    case = fixed_case()
+    del case["facts"]["shares_changed"]
+    result = run(case)
+    assert open_codes(result) == ["R20"] and result["items"][0]["reason"] == "shares_changed"
+
+
+def test_r23_no_market_price_is_not_a_dead_end():
+    case = fixed_case()
+    del case["facts"]["price_paise"]
+    assert open_codes(run(case)) == ["R20"]
+    case["facts"]["traded"] = "no"
+    result = run(case)
+    assert open_codes(result) == ["R23"] and not result["ready"]
+
+
+def test_a_registrars_count_without_a_certificate_does_not_crash():
+    case = fixed_case()
+    drop(case, "certificate_front")
+    case["facts"].update(shares_changed="yes", shares_now=5000)
+    assert not run(case)["ready"]
+
+
 def test_not_ready_always_means_something_is_listed():
     """Tries many answer combinations: the screen must never say "0 things to fix" and still refuse."""
     from itertools import product
-    for alive, joint, nominee, dispute, price, front, death in product(["yes", "no", "unknown"], ["yes", "no", "unknown"], ["yes", "no", "unknown"], ["yes", "no", "unknown"], [None, 100, 10**9], [0, 1], [0, 1]):
+    for alive, joint, nominee, dispute, price, front, death, changed, now in product(["yes", "no", "unknown"], ["yes", "no", "unknown"], ["yes", "no", "unknown"], ["yes", "no", "unknown"], [None, 100, 10**9], [0, 1], [0, 1], [None, "yes", "no"], [None, 5000]):
         case = fixed_case()
-        case["facts"].update(owner_alive=alive, joint_holder_alive=joint, nominee=nominee, dispute=dispute, price_paise=price)
+        case["facts"].update(owner_alive=alive, joint_holder_alive=joint, nominee=nominee, dispute=dispute, price_paise=price, shares_changed=changed, shares_now=now)
         if not front:
             drop(case, "certificate_front")
         if not death:

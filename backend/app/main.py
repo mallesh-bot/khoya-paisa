@@ -152,10 +152,21 @@ def view(session, case):
 
 # ---------- cases ----------
 
+Answer = Literal["yes", "no", "unknown"] | None
+
+
+class Estimate(BaseModel, extra="forbid"):
+    """Answers from the "Is it worth claiming?" screen, so nobody is asked twice."""
+    shares_changed: Answer = None
+    traded: Answer = None
+    price_paise: int | None = Field(None, gt=0, le=10**11)
+
+
 class NewCase(BaseModel):
     language: Literal["en", "hi"] = "en"
     consent: Literal[True]
     consent_version: Literal["2026-12-25"]
+    estimate: Estimate = Estimate()
 
 
 def create(session, **values):
@@ -169,7 +180,7 @@ def create(session, **values):
 @app.post("/api/cases", status_code=201)
 def new_case(body: NewCase, request: Request, session: Db):
     limit(request, "case", 20)
-    case, token = create(session, language=body.language)
+    case, token = create(session, language=body.language, facts=body.estimate.model_dump(exclude_none=True))
     return {"id": case.id, "token": token}
 
 
@@ -214,11 +225,10 @@ def delete_case(case: OpenCase, session: Db):
     store.delete_case(session, case)
 
 
-Answer = Literal["yes", "no", "unknown"] | None
 Short = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 
 
-class Facts(BaseModel, extra="forbid"):
+class Facts(Estimate):
     owner_alive: Answer = None
     signature_changed: Answer = None
     joint_holder_alive: Answer = None
@@ -229,10 +239,10 @@ class Facts(BaseModel, extra="forbid"):
     foreign: Answer = None
     name_changed_by_marriage: Answer = None
     company_changed: Answer = None
+    shares_now: int | None = Field(None, gt=0, lt=10**9)
     heirs_complete: Answer = None
     location: Literal["company", "iepf", "unknown"] | None = None
     succession_paper: Literal["none", "will", "legal_heirship", "succession_certificate", "probate", "letter_of_administration", "court_decree", "family_settlement", "unknown"] | None = None
-    price_paise: int | None = Field(None, gt=0, le=10**11)
     price_date: date | None = None
     exchange: Literal["NSE", "BSE"] | None = None
 

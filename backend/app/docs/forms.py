@@ -9,7 +9,7 @@ from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt, RGBColor
 
-from ..core.route import COURT_PAPERS, required_drafts, required_papers
+from ..core.route import COURT_PAPERS, count_may_differ, required_drafts, required_papers, shares_today
 from ..core.rules import Case, confirmed
 
 BLANK = "______________________________"
@@ -35,7 +35,8 @@ def available_drafts(data, result):
     """D1 helps when facts are missing, so it is offered early. Everything else waits until the file is ready."""
     case = Case(data)
     facts, codes = case.facts, []
-    if case.find("share_certificate") and (facts.get("location") in (None, "unknown") or "unknown" in (facts.get("nominee"), facts.get("company_changed"))):
+    if case.find("share_certificate") and (facts.get("location") in (None, "unknown") or "unknown" in (facts.get("nominee"), facts.get("company_changed"))
+                                           or count_may_differ(facts) or facts.get("traded") == "no"):
         codes.append("D1")
     if result["ready"]:
         route = result["route"]["code"]
@@ -75,6 +76,9 @@ class Details:
         self.company = confirmed(front, "company_name") or BLANK
         self.folio, self.certificate = confirmed(front, "folio_number") or BLANK, confirmed(front, "certificate_number") or BLANK
         self.shares, self.ranges = confirmed(front, "number_of_shares") or BLANK, confirmed(front, "distinctive_ranges") or []
+        today = shares_today(case.facts, self.shares)
+        if today != self.shares:  # say both, because the numbers on the paper only cover the old count
+            self.shares = f"{today} ({self.shares} on the certificate)"
         self.owner = confirmed(front, "holder_name") or BLANK
         full = confirmed(death, "name")
         self.owner_full = full or self.owner

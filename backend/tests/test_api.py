@@ -230,3 +230,11 @@ def test_every_sample_paper_has_a_picture():
     from app.sample import FOLDER
     for name in papers():
         assert (FOLDER / f"{name}.jpg").exists()
+
+
+def test_answers_from_the_worth_check_are_not_asked_again(web):
+    made = web.post("/api/cases", json={**CONSENT, "estimate": {"shares_changed": "unknown", "price_paise": 41250, "traded": "yes"}}).json()
+    facts = web.get(f"/api/cases/{made['id']}", headers={"X-Case-Token": made["token"]}).json()["facts"]
+    assert facts == {"shares_changed": "unknown", "price_paise": 41250, "traded": "yes"}
+    for bad in ({"price_paise": 0}, {"traded": "maybe"}, {"owner_alive": "yes"}):
+        assert web.post("/api/cases", json={**CONSENT, "estimate": bad}).status_code == 422

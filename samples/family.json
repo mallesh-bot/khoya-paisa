@@ -2,7 +2,7 @@
   "note": "Everything here is invented. Bharat Loom Mills Limited and the Kondapalli family do not exist. The share count 490 is a misread digit planted on purpose, to show how the number check works.",
   "facts": {
     "owner_alive": "no", "joint_holder_alive": "no", "nominee": "no", "dispute": "no", "certificate_lost": "no", "minor_heir": "no", "foreign": "no",
-    "succession_paper": "none", "name_changed_by_marriage": "no", "company_changed": "no", "location": "company", "price_paise": 41250, "exchange": "NSE", "heirs_complete": "yes"
+    "succession_paper": "none", "name_changed_by_marriage": "no", "company_changed": "no", "shares_changed": "no", "location": "company", "price_paise": 41250, "exchange": "NSE", "heirs_complete": "yes"
   },
   "heirs": [
     {"name": "Kondapalli Arun", "age": 34, "relation": "child", "address": "Flat 4, Lake View Apartments, Sample Nagar, Hyderabad 500001", "is_claimant": true},

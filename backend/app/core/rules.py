@@ -11,7 +11,7 @@ import re
 from datetime import date
 
 from .names import compare_names
-from .route import COURT_PAPERS, SIGNABLE, decide_route, required_papers, value_paise
+from .route import COURT_PAPERS, SIGNABLE, count_may_differ, decide_route, required_papers, shares_today, value_paise
 
 ID_TYPES = {"aadhaar", "passport", "driving_licence", "pan", "photo_id"}
 SUPPORTING_TYPES = ID_TYPES | {"marriage_certificate"}
@@ -201,7 +201,7 @@ def evaluate(data, today=None):
     front, back, death = case.find("share_certificate"), case.find("share_certificate", "back"), case.find("death_certificate")
 
     shares = confirmed(front, "number_of_shares") or shares_from_ranges(confirmed(front, "distinctive_ranges"))
-    value = value_paise(shares, facts.get("price_paise"))
+    value = value_paise(shares_today(facts, shares), facts.get("price_paise"))
     route = decide_route(facts, value, (case.claimant or {}).get("relation"))
     code = route["code"]
 
@@ -221,8 +221,15 @@ def evaluate(data, today=None):
         items.append(item("R13", "BLOCK", False, MASTER + "54"))
     elif code == "PROFESSIONAL":
         items.append(item("R21", "BLOCK", False, CIRCULAR + "5" if route["reason"] == "dispute" else None, reason=route["reason"]))
-    if code in ("NEED_ANSWERS", "NEED_PRICE"):
+    if code == "NEED_PRICE" and facts.get("traded") == "no":
+        items.append(item("R23", "BLOCK", False, None))
+    elif code in ("NEED_ANSWERS", "NEED_PRICE"):
         items.append(item("R20", "BLOCK", False, None, reason=route.get("reason", "price")))
+    if code in ("QUICK", "SIMPLIFIED", "ABOVE_LIMIT"):  # the value picks between these three, so the count must be right
+        if count_may_differ(facts):
+            items.append(item("R22", "BLOCK", bool(facts.get("shares_now")), None, document_id=front["id"] if front else None))
+        elif facts.get("shares_changed") != "no":
+            items.append(item("R20", "BLOCK", False, None, reason="shares_changed"))
     if not front and code != "PROFESSIONAL" and not any(i["key"] == "R11:share_certificate" for i in items):
         items.append(item("R11", "ACTION", False, CIRCULAR + "7", "share_certificate", paper="share_certificate"))
     if facts.get("location") == "iepf":

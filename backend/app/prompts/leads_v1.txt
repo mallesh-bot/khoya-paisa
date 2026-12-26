@@ -6,3 +6,14 @@ Rules:
 3. For every fact, copy the exact words from the transcript into "quote".
 4. If the speaker is unsure, set "certain" to false.
 5. If there are no facts, return an empty list.
+6. Write the names of companies, banks and employers in "value" in English letters. Keep "quote" in the speaker's own words and script.
+7. Choose "kind" by what the fact is:
+   - company: a business whose shares or papers the family had
+   - employer: where someone worked. If they also had its shares or papers, use company
+   - bank: a bank or post office
+   - place: a town, village, area or address
+   - year: a year or a period, such as 1987 or "the eighties"
+   - person: a named person. "My husband" or "my father" alone is not a fact
+   - name_spelling: another way a person's name was written
+
+Answer with JSON only, shaped as {"leads": [{"quote", "kind", "value", "certain"}]}. Go through the transcript word by word. Make one entry for each company, employer, bank, place, year, person and spelling. One sentence often holds two or three facts, so it gets two or three entries.

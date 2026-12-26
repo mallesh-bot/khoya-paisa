@@ -22,6 +22,16 @@ def value_paise(shares, price_paise):
     return shares * price_paise if shares and price_paise else None
 
 
+def count_may_differ(facts):
+    """After a split, bonus or merger the paper no longer shows how many shares the family has."""
+    return facts.get("shares_changed") in ("yes", "unknown")
+
+
+def shares_today(facts, on_paper):
+    """The registrar's count when the number may have changed, otherwise the certificate's."""
+    return (count_may_differ(facts) and facts.get("shares_now")) or on_paper
+
+
 def decide_route(facts, value, claimant_relation=None):
     """First match wins. `facts` answers are "yes", "no", "unknown" or missing."""
     for key in ("dispute", "certificate_lost", "minor_heir", "foreign"):

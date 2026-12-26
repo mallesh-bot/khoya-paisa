@@ -93,3 +93,18 @@ def test_heirs_never_swear_to_someone_elses_address():
     sworn = next(line for line in text.splitlines() if line.startswith("I/We Kondapalli Arun"))
     assert "Lake View" not in sworn and "Part D" in sworn
     assert "18 Station Road" in text and "Lake View" in text
+
+
+def test_the_registrar_letter_is_offered_when_the_count_or_price_is_unknown():
+    for facts in ({"shares_changed": "unknown"}, {"shares_changed": "yes"}, {"traded": "no", "price_paise": None}):
+        case = fixed_case()
+        case["facts"].update(facts)
+        assert available_drafts(case, evaluate(case, TODAY)) == ["D1"]
+
+
+def test_forms_show_todays_count_and_the_count_on_the_paper():
+    case = fixed_case()
+    case["facts"].update(shares_changed="yes", shares_now=1500)
+    assert "1500 (500 on the certificate)" in draft(case, "D2")
+    case["facts"]["shares_now"] = 500
+    assert "on the certificate)" not in draft(case, "D2")

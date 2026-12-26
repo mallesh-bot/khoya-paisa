@@ -40,10 +40,10 @@ def read(paper, kind, side):
 
 def speak_and_listen():
     client = sarvam._client()
-    spoken = client.text_to_speech.convert(text="మా నాన్న TISCO కంపెనీ షేర్లు కొన్నారు.", language_code="te-IN", model="bulbul:v4-flash")
+    spoken = client.text_to_speech.convert(text="మా నాన్న టిస్కో కంపెనీ షేర్లు కొన్నారు.", language_code="te-IN", model="bulbul:v4-flash")
     import base64
     heard = sarvam.transcribe(base64.b64decode(spoken.audios[0]), "answer.wav", "te")
-    return heard, bool(heard)
+    return heard, "టిస్కో" in heard
 
 
 if __name__ == "__main__":
@@ -53,7 +53,8 @@ if __name__ == "__main__":
         check("Read a certificate", read("certificate_front", "share_certificate", "front")),
         check("Read a death certificate", read("death_certificate", "death_certificate", "front")),
         check("Speak, then listen (Telugu)", speak_and_listen),
-        check("Find leads", lambda: (str(x := sarvam.find_leads("My husband worked at TISCO in Jamshedpur. We got papers in 1987.")), len(x) >= 2)),
+        check("Find leads", lambda: (str(x := {(k["kind"], k["value"]) for k in sarvam.find_leads("My father bought TISCO shares in 1987. We lived in Jamshedpur.")}),
+                                     x >= {("company", "TISCO"), ("year", "1987"), ("place", "Jamshedpur")})),
         check("Name to English letters", lambda: (x := sarvam.to_latin("వెంకట రావు"), "rao" in x.lower())),
     ]
     sys.exit(0 if all(results) else 1)
