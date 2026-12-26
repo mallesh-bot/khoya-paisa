@@ -28,7 +28,7 @@ Open the app and press **See a sample family**. Every visitor gets a private cop
 | Document AI (`doc_ai.extract`) | Reads certificates and IDs, with a position for every value | People type everything, and the match board has nothing to mark |
 | Saaras (`saaras:v4`) | Turns a grandparent's speech into text in 11 languages | The memory interview becomes a form |
 | Sarvam 105B (`sarvam-105b`) | Finds leads in the transcript. Code drops any lead whose quote isn't there | Leads must be spotted by hand |
-| Bulbul (`bulbul:v4-flash`), recordings coming next | Will read questions and explanations aloud. Until then the browser's own voice does | People who can't read easily are left out |
+| Bulbul (`bulbul:v4-flash`) | Reads questions and explanations aloud, from 407 recordings in 11 languages | People who can't read easily are left out |
 | Transliterate | Puts Indian-script names in English letters, so they can be compared | Mixed-script papers can't be matched |
 
 The app still works when Sarvam is unreachable: people type the details instead.
@@ -52,6 +52,7 @@ cd backend && .venv/Scripts/python -m pytest -q    # server tests, no key needed
 npm --prefix frontend test                         # value check tests
 python tools/check_sarvam.py                       # calls each Sarvam service once
 python tools/translate_texts.py                    # translates new or changed texts with Sarvam 105B
+python tools/make_audio.py                         # records new or changed spoken texts with Bulbul
 docker build -t khoya-paisa .                      # one container for the app and the API
 python tools/check_site.py http://localhost:8000   # one full visit to a running site, then deletes it
 ```
