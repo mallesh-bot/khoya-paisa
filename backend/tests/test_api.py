@@ -238,3 +238,12 @@ def test_answers_from_the_worth_check_are_not_asked_again(web):
     assert facts == {"shares_changed": "unknown", "price_paise": 41250, "traded": "yes"}
     for bad in ({"price_paise": 0}, {"traded": "maybe"}, {"owner_alive": "yes"}):
         assert web.post("/api/cases", json={**CONSENT, "estimate": bad}).status_code == 422
+
+
+def test_a_key_made_by_the_host_works(tmp_path, monkeypatch):
+    """Render makes keys in ordinary base64, with + and /."""
+    from app.store import Store
+    monkeypatch.setenv("KP_KEY", "+/8=".replace("8=", "/7") * 10 + "+/8=")
+    box = Store(tmp_path, in_memory=True)
+    box.save_file("a", b"paper")
+    assert box.read_file("a") == b"paper"

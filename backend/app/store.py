@@ -109,7 +109,7 @@ class Store:
     @staticmethod
     def _key(folder):
         if os.environ.get("KP_KEY"):
-            return os.environ["KP_KEY"].encode()
+            return os.environ["KP_KEY"].translate(str.maketrans("+/", "-_")).encode()  # hosts make keys in ordinary base64
         path = folder / "dev.key"  # local development only; production sets KP_KEY
         if not path.exists():
             path.write_bytes(Fernet.generate_key())

@@ -51,7 +51,13 @@ Open http://localhost:8000. For automatic reading and speech, set `SARVAM_API_KE
 cd backend && .venv/Scripts/python -m pytest -q    # server tests, no key needed
 npm --prefix frontend test                         # value check tests
 python tools/check_sarvam.py                       # calls each Sarvam service once
+docker build -t khoya-paisa .                      # one container for the app and the API
+python tools/check_site.py http://localhost:8000   # one full visit to a running site, then deletes it
 ```
+
+### Put it online for free
+
+[Deploy on Render](https://render.com/deploy?repo=https://github.com/mallesh-bot/khoya-paisa), then paste your Sarvam key when it asks. Settings are in `render.yaml`. The free plan sleeps after 15 quiet minutes, and sleeping wipes open cases.
 
 ## What is tested
 

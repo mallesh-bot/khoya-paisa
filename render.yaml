@@ -1,0 +1,14 @@
+# Free hosting on Render: https://render.com/deploy?repo=https://github.com/mallesh-bot/khoya-paisa
+services:
+  - type: web
+    name: khoya-paisa
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    autoDeployTrigger: "off" # a new version wipes open cases, so it only happens on purpose
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false # typed in by the owner on Render, never stored here
+      - key: KP_KEY
+        generateValue: true
