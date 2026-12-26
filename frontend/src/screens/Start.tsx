@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { ApiError, call, type Facts } from '../api'
 import { Icon } from '../components/Icon'
-import { hasText, useText, type Lang } from '../i18n'
+import { LangPicker, ComputerNote } from '../components/LangPicker'
+import { hasText, useText } from '../i18n'
 import type { Go } from '../state'
 
 export function Start({ go, estimate }: { go: Go; estimate: Facts }) {
-  const { t, lang, setLang } = useText()
+  const { t, lang } = useText()
   const [agree, setAgree] = useState(false)
   const [mine, setMine] = useState(false)
   const [error, setError] = useState<string>()
@@ -26,12 +27,8 @@ export function Start({ go, estimate }: { go: Go; estimate: Facts }) {
     <main className="narrow stack">
       <button className="brand" onClick={() => go('/', '')}><img src="/favicon.svg" alt="" width="28" height="28" />{t('app.name')}</button>
       <h1 tabIndex={-1}>{t('start.title')}</h1>
-      <fieldset className="choices inline">
-        <legend>{t('start.language')}</legend>
-        {([['en', 'English'], ['hi', 'हिन्दी']] as [Lang, string][]).map(([code, name]) => (
-          <label key={code} lang={code}><input type="radio" name="lang" checked={lang === code} onChange={() => setLang(code)} />{name}</label>
-        ))}
-      </fieldset>
+      <LangPicker />
+      <ComputerNote />
       <dl className="notice">
         {(['what', 'why', 'who', 'when'] as const).map((k) => <div key={k}><dt>{t(`start.${k}`)}</dt><dd>{t(`start.${k}Text`)}</dd></div>)}
       </dl>

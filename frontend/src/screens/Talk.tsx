@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { call, inCase } from '../api'
 import { Icon } from '../components/Icon'
 import { useSpeech } from '../components/Listen'
-import { SPOKEN, translate, useText, type Lang } from '../i18n'
+import { LANGUAGES, loadLang, translate, useText, type Lang } from '../i18n'
 import { useCase } from '../state'
 
 const QUESTIONS = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5']
@@ -12,7 +12,7 @@ export function Talk() {
   const { t, lang } = useText()
   const { data, act, fail, go, busy } = useCase()
   const [n, setN] = useState(0)
-  const [speak, setSpeak] = useState<string>(lang)
+  const [speak, setSpeak] = useState<Lang>(lang)
   const [state, setState] = useState<'idle' | 'recording' | 'thinking'>('idle')
   const [seconds, setSeconds] = useState(0)
   const [typing, setTyping] = useState(false)
@@ -22,9 +22,8 @@ export function Talk() {
   const [replay, setReplay] = useState<Record<string, string>>({})
   const recorder = useRef<MediaRecorder | null>(null)
   const question = QUESTIONS[n]
-  const shown: Lang = speak === 'hi' ? 'hi' : speak === 'en' ? 'en' : lang
-  const words = translate(shown, question)
-  const speech = useSpeech(question, shown, words)
+  const words = translate(speak, question)
+  const speech = useSpeech(question, speak, words)
   const turns = data.turns.filter((x) => x.question_id === question)
   const leads = data.leads.filter((x) => x.status !== 'dismissed')
 
@@ -89,13 +88,13 @@ export function Talk() {
       <div className="title-row">
         <div><h1 tabIndex={-1}>{t('talk.title')}</h1><p className="lead">{data.is_sample ? t('talk.sample') : t('talk.lead')}</p></div>
         <label className="select">{t('talk.speakIn')}
-          <select value={speak} onChange={(e) => setSpeak(e.target.value)} disabled={state !== 'idle'}>{SPOKEN.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
+          <select value={speak} onChange={(e) => { const next = e.target.value as Lang; loadLang(next).catch(() => {}).then(() => setSpeak(next)) }} disabled={state !== 'idle'}>{LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
         </label>
       </div>
       <div className="talk">
         <section className="ask">
           <p className="soft">{t('talk.count', { n: n + 1 })}</p>
-          <h2 lang={shown}>{words}</h2>
+          <h2 lang={speak}>{words}</h2>
           {speech.can && <button className="listen" aria-pressed={speech.on} onClick={speech.toggle}><Icon name={speech.on ? 'square' : 'sound'} /> {t(speech.on ? 'common.stop' : 'common.listen')}</button>}
           <button className={`mic ${state}`} onClick={record} disabled={state === 'thinking'}>
             <span className="mic-dot"><Icon name={state === 'recording' ? 'square' : 'mic'} size={44} /></span>

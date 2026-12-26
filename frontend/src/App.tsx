@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError, call, inCase, readKey, type CaseData, type Facts } from './api'
 import { Icon } from './components/Icon'
-import { translate, hasText, LangContext, type Lang } from './i18n'
+import { translate, hasText, LangContext, loadLang, type Lang } from './i18n'
 import { CaseContext, type Go } from './state'
 import { ClaimFile } from './screens/ClaimFile'
 import { Confirm } from './screens/Confirm'
@@ -16,11 +16,16 @@ import { Worth } from './screens/Worth'
 const STEPS = { talk: Talk, papers: Papers, confirm: Confirm, questions: Questions, match: Match, file: ClaimFile }
 type Step = keyof typeof STEPS
 
-export function App() {
+export function App({ start }: { start: Lang }) {
   const [path, setPath] = useState(location.pathname)
-  const [lang, setLangState] = useState<Lang>(() => (localStorage.getItem('lang') === 'hi' ? 'hi' : 'en'))
+  const [lang, setLangState] = useState(start)
   const [estimate, setEstimate] = useState<Facts>({})
-  const setLang = useCallback((next: Lang) => {
+  const setLang = useCallback(async (next: Lang) => {
+    try {
+      await loadLang(next)
+    } catch {
+      return // no internet: stay in the present language
+    }
     localStorage.setItem('lang', next)
     setLangState(next)
   }, [])
@@ -36,7 +41,7 @@ export function App() {
     return () => removeEventListener('popstate', back)
   }, [])
   useEffect(() => {
-    document.documentElement.lang = lang
+    document.documentElement.lang = lang === 'od' ? 'or' : lang // the web's own code for Odia
   }, [lang])
   useEffect(() => {
     document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })

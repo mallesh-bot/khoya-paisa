@@ -2,12 +2,13 @@ import { useState } from 'react'
 import front from '../../../samples/certificate_front.jpg'
 import { call } from '../api'
 import { Icon } from '../components/Icon'
+import { ComputerNote, LangPicker } from '../components/LangPicker'
 import { Pencil } from '../components/Pencil'
 import { useText } from '../i18n'
 import type { Go } from '../state'
 
 export function Home({ go }: { go: Go }) {
-  const { t, lang, setLang } = useText()
+  const { t, lang } = useText()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const sample = async () => {
@@ -31,8 +32,9 @@ export function Home({ go }: { go: Go }) {
     <main className="home">
       <header className="masthead">
         <span>{t('app.name')}</span>
-        <button className="link" lang={lang === 'en' ? 'hi' : 'en'} onClick={() => setLang(lang === 'en' ? 'hi' : 'en')}>{lang === 'en' ? 'हिन्दी' : 'English'}</button>
+        <LangPicker />
       </header>
+      <ComputerNote />
       <section className="opening">
         <h1 tabIndex={-1}>{t('home.title')}</h1>
         <div>

@@ -51,6 +51,7 @@ Open http://localhost:8000. For automatic reading and speech, set `SARVAM_API_KE
 cd backend && .venv/Scripts/python -m pytest -q    # server tests, no key needed
 npm --prefix frontend test                         # value check tests
 python tools/check_sarvam.py                       # calls each Sarvam service once
+python tools/translate_texts.py                    # translates new or changed texts with Sarvam 105B
 docker build -t khoya-paisa .                      # one container for the app and the API
 python tools/check_site.py http://localhost:8000   # one full visit to a running site, then deletes it
 ```
@@ -76,7 +77,7 @@ python tools/check_site.py http://localhost:8000   # one full visit to a running
 - The value is an estimate from a typed price. Only the company's registrar can confirm what a family owns.
 - "Likely minor" is our prediction. The company's registrar decides.
 - The rules come from SEBI's circular of 23 July 2026 and its Master Circular of 6 February 2026. **A qualified professional has not reviewed them yet.**
-- The Hindi text still needs checking by a native speaker.
+- The app speaks 11 languages. English and Hindi were written by hand; Sarvam 105B translated the other nine, and the app says so. All of them still need checking by native speakers.
 - One server process only.
 
 This is not legal advice. Everything in `samples/` is invented.

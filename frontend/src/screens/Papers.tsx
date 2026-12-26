@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { call, inCase, type Doc } from '../api'
 import { Icon } from '../components/Icon'
 import { PaperCrop } from '../components/Crop'
-import { SPOKEN, useText } from '../i18n'
+import { LANGUAGES, useText } from '../i18n'
 import { useCase } from '../state'
 
 type Slot = { type: string; side?: 'front' | 'back'; role: string; help?: string }
@@ -23,7 +23,7 @@ export function Papers() {
       <div className="title-row">
         <div><h1 tabIndex={-1}>{t('papers.title')}</h1><p className="lead">{t('papers.lead')}</p></div>
         <label className="select">{t('papers.language')}
-          <select value={language} onChange={(e) => setLanguage(e.target.value)}>{SPOKEN.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
+          <select value={language} onChange={(e) => setLanguage(e.target.value)}>{LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
         </label>
       </div>
       <section className="stack tight"><h2>{t('papers.owner')}</h2>

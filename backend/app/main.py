@@ -163,7 +163,7 @@ class Estimate(BaseModel, extra="forbid"):
 
 
 class NewCase(BaseModel):
-    language: Literal["en", "hi"] = "en"
+    language: Literal[tuple(sarvam.LANGUAGES)] = "en"
     consent: Literal[True]
     consent_version: Literal["2026-12-25"]
     estimate: Estimate = Estimate()
@@ -185,7 +185,7 @@ def new_case(body: NewCase, request: Request, session: Db):
 
 
 @app.post("/api/sample", status_code=201)
-def new_sample(request: Request, session: Db, language: Literal["en", "hi"] = "en"):
+def new_sample(request: Request, session: Db, language: Literal[tuple(sarvam.LANGUAGES)] = "en"):
     """A private copy of the fictional family, so every visitor can fix it themselves. Never calls Sarvam."""
     limit(request, "sample", 60)
     facts = {**sample.FAMILY["facts"], "price_date": (date.today() - timedelta(days=1)).isoformat()}
