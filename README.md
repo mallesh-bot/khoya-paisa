@@ -8,7 +8,7 @@ Built for the Sarvam Year-End Hackathon 2026, track: Save More Money.
 
 ## Try it in 10 seconds
 
-Open the app and press **See a sample family**. Every visitor gets a private copy of a fictional family with three problems to fix. No sign-up and no API key needed.
+Open **https://khoya-paisa.onrender.com** and press **See one family's papers**. Every visitor gets a private copy of a fictional family with three problems to fix. No sign-up and no API key needed. After a quiet spell the free server takes about a minute to wake up.
 
 ## How it works
 
