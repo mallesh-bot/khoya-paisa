@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { call, inCase, type Doc } from '../api'
+import { Guide } from '../components/Guide'
 import { Icon } from '../components/Icon'
 import { PaperCrop } from '../components/Crop'
 import { LANGUAGES, useText } from '../i18n'
@@ -21,6 +22,7 @@ export function Papers() {
   return (
     <div className="stack">
       <div><h1 tabIndex={-1}>{t('papers.title')}</h1><p className="lead">{t('papers.lead')}</p></div>
+      {data.documents.length === 0 && <Guide />}
       <section className="stack tight"><h2>{t('papers.owner')}</h2>
         <ul className="slots">
           {OWNER.map(tile)}

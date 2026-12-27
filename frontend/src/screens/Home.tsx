@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import front from '../../../samples/certificate_front.jpg'
 import { call } from '../api'
+import { Guide } from '../components/Guide'
 import { Icon } from '../components/Icon'
 import { ComputerNote, LangPicker } from '../components/LangPicker'
 import { Pencil } from '../components/Pencil'
@@ -40,6 +41,7 @@ export function Home({ go }: { go: Go }) {
         <div>
           <p>{t('home.lead')}</p>
           {actions}
+          <Guide />
           {failed && <p className="error" role="alert"><Icon name="alert" /> {t('error.offline')}</p>}
         </div>
       </section>
