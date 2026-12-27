@@ -240,6 +240,16 @@ def test_answers_from_the_worth_check_are_not_asked_again(web):
         assert web.post("/api/cases", json={**CONSENT, "estimate": bad}).status_code == 422
 
 
+@pytest.mark.parametrize("soft,confidence", [(True, 0.79), (False, 0.95)])
+def test_a_soft_photo_is_never_called_clear(web, monkeypatch, soft, confidence):
+    monkeypatch.setattr(sarvam, "read_document", lambda *_: {"certificate_number": {"value": "00231", "confidence": 0.95, "bbox": None}})
+    monkeypatch.setattr(main, "is_soft", lambda _: soft)
+    case, key = start(web)
+    upload(web, case, key)
+    fields = web.get(f"/api/cases/{case}", headers=key).json()["documents"][0]["fields"]
+    assert fields["certificate_number"]["confidence"] == confidence
+
+
 def test_a_key_made_by_the_host_works(tmp_path, monkeypatch):
     """Render makes keys in ordinary base64, with + and /."""
     from app.store import Store

@@ -69,6 +69,7 @@ python tools/check_site.py http://localhost:8000   # one full visit to a running
 - **Privacy:** deleting a case leaves no file or row, one family's key never opens another's case, and full Aadhaar numbers are never stored.
 
 - **Live Sarvam services, 25 December 2026:** all 15 details right on two sample papers, spoken test sentences heard correctly in English, Hindi, Telugu and Tamil, and 48 of 48 leads found. These are clean samples and computer voices, so real papers and real voices will be harder.
+- **Bad photos, 27 December 2026:** eight difficult photos of a sample certificate, made by computer (tilted, shadowed, dark, creased, faded, glare, sideways, far away), were read with every checked detail right. Very blurry photos are refused. Slightly soft ones are read, but every detail is marked "Please check".
 
 **Not tested yet:** real old certificates and real elderly voices.
 

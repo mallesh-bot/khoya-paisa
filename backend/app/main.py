@@ -19,7 +19,7 @@ from . import sample, sarvam
 from .core.rules import evaluate
 from .docs.forms import DRAFTS, available_drafts, make_draft
 from .errors import AppError
-from .images import MAX_BYTES, clean_image
+from .images import MAX_BYTES, clean_image, is_soft
 from .schemas import KEPT_ONLY, SCHEMAS, TYPES, fields_for
 from .store import CaseRow, DocumentRow, FieldRow, LeadRow, Store, TurnRow, hash_token, now
 
@@ -342,6 +342,8 @@ def read_in_background(document_id, image, kind, side, language):
     found, error = {}, None
     try:
         found = sarvam.read_document(image, kind, side, language)
+        if is_soft(image):  # below 0.8 the app asks the family to check each detail by itself
+            found = {name: {**got, "confidence": min(got["confidence"], 0.79)} for name, got in found.items()}
     except AppError as failure:
         error = failure.code
     except Exception:

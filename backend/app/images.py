@@ -9,6 +9,8 @@ from .errors import AppError
 MAX_BYTES = 10 * 1024 * 1024
 MAX_SIDE, MIN_SIDE = 2600, 500
 MIN_SHARPNESS = 12  # shortcut: tuned on generated papers only, re-tune on 20 real phone photos
+# On 27 December 2026 a photo at 15 gave a wrong certificate number with 95% confidence. At 23 all details were right.
+CLEAR_SHARPNESS = 20
 Image.MAX_IMAGE_PIXELS = 60_000_000
 
 
@@ -34,6 +36,11 @@ def clean_image(data: bytes) -> bytes:
     out = io.BytesIO()
     image.save(out, "JPEG", quality=90)
     return out.getvalue()
+
+
+def is_soft(jpeg: bytes) -> bool:
+    """Readable, but not sharp enough to trust how sure the reader says it is."""
+    return sharpness(Image.open(io.BytesIO(jpeg))) < CLEAR_SHARPNESS
 
 
 def sharpness(image):
