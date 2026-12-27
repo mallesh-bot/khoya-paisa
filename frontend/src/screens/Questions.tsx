@@ -51,7 +51,7 @@ export function Questions() {
   const n = list.indexOf(at)
   return (
     <div className="stack medium" key={at}>
-      <p className="soft">{t('questions.title')} · {t('questions.count', { n: n + 1, total: list.length })}</p>
+      <p className="soft">{t('questions.title')}{list.length > 1 && ` · ${t('questions.count', { n: n + 1, total: list.length })}`}</p>
       <h1 tabIndex={-1}>{t(`q.${at}`)}</h1>
       {hasText(`help.${at}`) && <p className="lead">{t(`help.${at}`)}</p>}
       {at === 'price' ? <Price facts={facts} onSave={(part) => save(part).then((ok) => ok && next(at, ok.facts))} onLater={() => next(at, facts)} />

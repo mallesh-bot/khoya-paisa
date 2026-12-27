@@ -20,7 +20,7 @@ export function Confirm() {
     <div className="stack">
       <h1 tabIndex={-1}>{t('confirm.title')}</h1>
       <p className="lead">{t('confirm.lead')}</p>
-      <p className={left ? 'hint' : 'ok'} role="status"><Icon name={left ? 'info' : 'check'} /> {docs.length === 0 ? t('confirm.empty') : left ? t('confirm.left', { n: left }) : t('confirm.allDone')}</p>
+      <p className={left || !docs.length ? 'hint' : 'ok'} role="status"><Icon name={left || !docs.length ? 'info' : 'check'} /> {docs.length === 0 ? t('confirm.empty') : left ? t('confirm.left', { n: left }) : t('confirm.allDone')}</p>
       {docs.map((d) => <Paper key={d.id} doc={d} needed={needed.get(d.id) ?? []} />)}
       <button className="primary big self-start" onClick={() => go(docs.length ? '/case/questions' : '/case/papers')}>{t(docs.length ? 'confirm.next' : 'match.goPapers')}</button>
     </div>

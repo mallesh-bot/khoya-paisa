@@ -7,6 +7,7 @@ import base64
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +28,8 @@ VOICES = {"en": "aparna_en_companion", "hi": "aparna_hi_customer", "te": "sravan
 
 
 def spoken(texts):
-    return {k: v for k, v in texts.items() if k.endswith(".say") or (len(k) == 2 and k[0] == "Q")}
+    """IEPF is read letter by letter, except in form names such as IEPF-5."""
+    return {k: re.sub(r"IEPF(?!-)", "I E P F", v) for k, v in texts.items() if k.endswith(".say") or (len(k) == 2 and k[0] == "Q")}
 
 
 def record(job):

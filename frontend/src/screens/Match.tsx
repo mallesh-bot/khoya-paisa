@@ -61,7 +61,7 @@ function Title({ item }: { item: Item }) {
   const { data } = useCase()
   const doc = data.documents.find((d) => d.id === item.document_id)
   const paper = item.paper ? t(`paper.${item.paper}`) : doc ? t(`paper.${doc.type}${doc.side === 'back' ? '.back' : ''}`) : ''
-  return <>{t(`${item.code}.${item.done ? 'done' : 'title'}`, { paper })}{item.code === 'R01' && paper && `: ${paper}`}</>
+  return <>{t(`${item.code}.${item.done ? 'done' : 'title'}`, { paper })}{['R01', 'R17'].includes(item.code) && paper && `: ${paper}`}</>
 }
 
 /** The two papers side by side, with the place marked on each. */
