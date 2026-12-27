@@ -29,7 +29,7 @@ VOICES = {"en": "aparna_en_companion", "hi": "aparna_hi_customer", "te": "sravan
 
 def spoken(texts):
     """IEPF is read letter by letter, except in form names such as IEPF-5."""
-    return {k: re.sub(r"IEPF(?!-)", "I E P F", v) for k, v in texts.items() if k.endswith(".say") or (len(k) == 2 and k[0] == "Q")}
+    return {k: re.sub(r"IEPF(?!-)", "I E P F", v) for k, v in texts.items() if k.endswith(".say") or (len(k) == 2 and k[0] == "Q") or re.fullmatch(r"q\.[a-z_]+", k)}
 
 
 def record(job):

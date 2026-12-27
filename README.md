@@ -13,7 +13,7 @@ Open **https://khoya-paisa.onrender.com** and press **See one family's papers**.
 ## How it works
 
 1. **Photos.** Document AI reads each paper. The family checks the result against the photo, and anything unclear is asked line by line. A grandparent can also answer five questions by speaking in their own language, and company names, places and years become leads.
-2. **Questions.** Is the owner alive, one list to tick, the share price, and the heirs.
+2. **Questions.** One at a time, mostly yes or no, and read aloud. The app skips what the photo already answers, and stops early when a professional is needed.
 3. **Fix.** Plain, tested rules compare the papers. Each problem comes with the proof, the fix, and the rule behind it.
 4. **Sign.** Editable Word drafts in SEBI's own wording, for a professional to review.
 
@@ -28,7 +28,7 @@ There is also a quick value estimate that runs on the family's own device. We li
 | Document AI (`doc_ai.extract`) | Reads certificates and IDs, with a position for every value | People type everything, and the match board has nothing to mark |
 | Saaras (`saaras:v4`) | Turns a grandparent's speech into text in 11 languages | The memory interview becomes a form |
 | Sarvam 105B (`sarvam-105b`) | Finds leads in the transcript. Code drops any lead whose quote isn't there | Leads must be spotted by hand |
-| Bulbul (`bulbul:v4-flash`) | Reads questions and explanations aloud, from 407 recordings in 11 languages | People who can't read easily are left out |
+| Bulbul (`bulbul:v4-flash`) | Reads questions and explanations aloud, from recordings in 11 languages | People who can't read easily are left out |
 | Transliterate | Puts Indian-script names in English letters, so they can be compared | Mixed-script papers can't be matched |
 
 The app still works when Sarvam is unreachable: people type the details instead.
