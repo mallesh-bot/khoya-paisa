@@ -5,6 +5,7 @@ import { Icon } from '../components/Icon'
 import { SharesNow } from '../components/SharesNow'
 import { hasText, rupees, useText } from '../i18n'
 import { useCase } from '../state'
+import { fromTicks, short, ticked, ticksFor } from '../ticks'
 
 const PAPERS = ['none', 'will', 'legal_heirship', 'succession_certificate', 'probate', 'letter_of_administration', 'court_decree', 'family_settlement', 'unknown']
 const RELATIONS = ['spouse', 'child', 'parent', 'parent_in_law', 'sibling', 'grandchild', 'other']
@@ -16,20 +17,24 @@ function order(facts: Facts) {
   if (facts.joint_holder_alive === 'yes') return ['owner_alive', 'joint_holder_alive', 'dispute', 'certificate_lost', 'foreign']
   return ['owner_alive', 'joint_holder_alive', 'nominee', 'dispute', 'certificate_lost', 'minor_heir', 'foreign', 'name_changed_by_marriage', 'company_changed', 'shares_changed', 'succession_paper', 'location', 'price', 'heirs']
 }
-const answered = (q: string, facts: Facts, heirs: Heir[]) => (q === 'price' ? facts.traded === 'no' || !!(facts.price_paise && facts.price_date) : q === 'heirs' ? facts.heirs_complete === 'yes' && heirs.some((h) => h.is_claimant) : facts[q] !== undefined)
+const answered = (q: string, facts: Facts, heirs: Heir[]) => (q === 'ticks' ? ticksFor(facts).every((x) => facts[x] !== undefined)
+  : q === 'price' ? facts.traded === 'no' || !!(facts.price_paise && facts.price_date) : q === 'heirs' ? facts.heirs_complete === 'yes' && heirs.some((h) => h.is_claimant) : facts[q] !== undefined && !(q === 'succession_paper' && facts[q] === 'unknown'))
 
 export function Questions() {
   const { t } = useText()
   const { data, act, go } = useCase()
   const { facts, heirs } = data
-  const list = order(facts)
+  const [oneByOne, setOneByOne] = useState(false)
+  const flow = oneByOne ? order : short
+  const list = flow(facts)
   const [at, setAt] = useState<string | null>(() => list.find((q) => !answered(q, facts, heirs)) ?? null)
   const save = (part: Facts) => act(() => call('PUT', inCase('/facts'), { ...facts, ...part }))
   const next = (from: string, latest: Facts) => {
-    const after = order(latest)
-    const i = after.indexOf(from)
-    setAt(after.slice(i + 1).find((q) => !answered(q, latest, heirs)) ?? (i + 1 < after.length && !answered(after[i + 1], latest, heirs) ? after[i + 1] : null))
+    const after = flow(latest)
+    const q = after.slice(after.indexOf(from) + 1).find((x) => !answered(x, latest, heirs))
     scrollTo(0, 0)
+    if (q) setAt(q)
+    else go('/case/match')
   }
   const say = (q: string) => {
     if (q === 'price') return facts.traded === 'no' ? t('q.price.notFound') : facts.price_paise ? `${rupees(Number(facts.price_paise), 2)}, ${facts.exchange ?? ''} ${facts.price_date ?? ''}` : '–'
@@ -44,20 +49,39 @@ export function Questions() {
     return (
       <div className="stack medium">
         <h1 tabIndex={-1}>{t('questions.review')}</h1>
-        <dl className="answers">{list.map((q) => <div key={q}><dt>{t(`q.${q}`)}</dt><dd>{say(q)}</dd><button className="quiet small" aria-label={`${t('common.change')}: ${t(`q.${q}`)}`} onClick={() => setAt(q)}>{t('common.change')}</button></div>)}</dl>
-        <button className="primary big self-start" onClick={() => go('/case/match')}>{t('questions.done')}</button>
+        <dl className="answers">{order(facts).map((q) => <div key={q}><dt>{t(`q.${q}`)}</dt><dd>{say(q)}</dd><button className="quiet small" aria-label={`${t('common.change')}: ${t(`q.${q}`)}`} onClick={() => setAt(q)}>{t('common.change')}</button></div>)}</dl>
+        <div className="bar"><button className="primary big" onClick={() => go('/case/match')}>{t('common.next')}</button></div>
       </div>
     )
-  const n = list.indexOf(at)
+  const n = Math.max(0, list.indexOf(at))
+  const back = () => (n > 0 ? setAt(list[n - 1]) : go('/case/confirm'))
+  if (at === 'ticks')
+    return <Ticks facts={facts} onBack={back} onSave={(part) => save(part).then((ok) => ok && next('ticks', ok.facts))} onEach={() => { setOneByOne(true); setAt(order(facts)[1]) }} />
   return (
     <div className="stack medium" key={at}>
-      <p className="soft">{t('questions.title')}{list.length > 1 && ` · ${t('questions.count', { n: n + 1, total: list.length })}`}</p>
       <h1 tabIndex={-1}>{t(`q.${at}`)}</h1>
       {hasText(`help.${at}`) && <p className="lead">{t(`help.${at}`)}</p>}
       {at === 'price' ? <Price facts={facts} onSave={(part) => save(part).then((ok) => ok && next(at, ok.facts))} onLater={() => next(at, facts)} />
-        : at === 'heirs' ? <Heirs start={heirs} onDone={() => setAt(null)} />
-        : <Choices name={at} value={facts[at] as string} options={at === 'succession_paper' ? PAPERS : at === 'location' ? ['company', 'iepf', 'unknown'] : ['yes', 'no', 'unknown']} onPick={(v) => save({ [at]: v })} onNext={() => next(at, facts)}>{at === 'shares_changed' && facts.shares_changed && facts.shares_changed !== 'no' && <SharesNow />}</Choices>}
-      <div className="row"><button className="link" onClick={() => (n > 0 ? setAt(list[n - 1]) : go('/case/confirm'))}>{t('common.back')}</button></div>
+        : at === 'heirs' ? <Heirs start={heirs} onDone={() => go('/case/match')} />
+        : <Choices name={at} value={facts[at] as string} options={at === 'succession_paper' ? PAPERS : at === 'location' ? ['company', 'iepf', 'unknown'] : ['yes', 'no', 'unknown']}
+            onPick={(v) => save({ [at]: v }).then((ok) => ok && v !== 'unknown' && !(at === 'shares_changed' && v === 'yes') && next(at, ok.facts))} onNext={() => next(at, facts)}>{at === 'shares_changed' && facts.shares_changed && facts.shares_changed !== 'no' && <SharesNow />}</Choices>}
+      <div className="row"><button className="link" onClick={back}>{t('common.back')}</button></div>
+    </div>
+  )
+}
+
+function Ticks({ facts, onSave, onEach, onBack }: { facts: Facts; onSave: (f: Facts) => void; onEach: () => void; onBack: () => void }) {
+  const { t } = useText()
+  const { busy } = useCase()
+  const names = ticksFor(facts)
+  const [on, setOn] = useState<string[]>(() => ticked(facts))
+  return (
+    <div className="stack medium">
+      <h1 tabIndex={-1}>{t('ticks.title')}</h1>
+      <div className="choices">{names.map((q) => <label key={q}><input type="checkbox" checked={on.includes(q)} onChange={(e) => setOn(e.target.checked ? [...on, q] : on.filter((x) => x !== q))} />{t(`tick.${q}`)}</label>)}</div>
+      <div className="row between"><button className="link" onClick={onBack}>{t('common.back')}</button><button className="link" onClick={onEach}>{t('ticks.unsure')}</button></div>
+      {/* Not fixed to the screen: every line should be seen before "None of these" is pressed. */}
+      <div className="bar last"><button className="primary big" disabled={busy} onClick={() => onSave(fromTicks(facts, on))}>{t(on.length ? 'common.next' : 'ticks.none')}</button></div>
     </div>
   )
 }
@@ -69,11 +93,11 @@ function Choices({ name, value, options, onPick, onNext, children }: { name: str
   return (
     <>
       <fieldset className="choices large"><legend className="hidden">{t(`q.${name}`)}</legend>
-        {options.map((o) => <label key={o}><input type="radio" name={name} checked={value === o} onChange={() => onPick(o)} />{hasText(`q.${name}.${o}`) ? t(`q.${name}.${o}`) : t(`common.${o}`)}</label>)}
+        {options.map((o) => <label key={o}><input type="radio" name={name} checked={value === o} onChange={() => onPick(o)} onClick={() => value === o && onNext()} />{hasText(`q.${name}.${o}`) ? t(`q.${name}.${o}`) : t(`common.${o}`)}</label>)}
       </fieldset>
       {hint && <p className="hint" role="status"><Icon name="info" /> {hint}</p>}
       {children}
-      <button className="primary big self-start" disabled={!value || busy} onClick={onNext}>{t('common.next')}</button>
+      {value && <button className="primary big self-start" disabled={busy} onClick={onNext}>{t('common.next')}</button>}
     </>
   )
 }
@@ -132,7 +156,7 @@ function Heirs({ start, onDone }: { start: Heir[]; onDone: () => void }) {
       ))}
       <button type="button" className="quiet self-start" disabled={rows.length >= 15} onClick={() => setRows([...rows, blank])}><Icon name="plus" /> {t('q.heirs.add')}</button>
       <div className="choices"><label><input type="checkbox" checked={complete} onChange={(e) => setComplete(e.target.checked)} />{t('q.heirs.complete')}</label></div>
-      <button className="primary big self-start" disabled={busy}>{t('common.save')}</button>
+      <div className="bar"><button className="primary big" disabled={busy}>{t('common.next')}</button></div>
     </form>
   )
 }

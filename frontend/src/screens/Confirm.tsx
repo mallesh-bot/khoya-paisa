@@ -19,38 +19,43 @@ export function Confirm() {
   return (
     <div className="stack">
       <h1 tabIndex={-1}>{t('confirm.title')}</h1>
-      <p className="lead">{t('confirm.lead')}</p>
       <p className={left || !docs.length ? 'hint' : 'ok'} role="status"><Icon name={left || !docs.length ? 'info' : 'check'} /> {docs.length === 0 ? t('confirm.empty') : left ? t('confirm.left', { n: left }) : t('confirm.allDone')}</p>
       {docs.map((d) => <Paper key={d.id} doc={d} needed={needed.get(d.id) ?? []} />)}
-      <button className="primary big self-start" onClick={() => go(docs.length ? '/case/questions' : '/case/papers')}>{t(docs.length ? 'confirm.next' : 'match.goPapers')}</button>
+      <div className="bar"><button className="primary big" onClick={() => go(docs.length ? '/case/questions' : '/case/papers')}>{t(docs.length ? 'common.next' : 'match.goPapers')}</button></div>
     </div>
   )
 }
 
+/** What needs a person comes first, line by line. Clear lines are one short list under the photo. */
 function Paper({ doc, needed }: { doc: Doc; needed: string[] }) {
   const { t } = useText()
-  const { act } = useCase()
-  const [whole, setWhole] = useState(false)
-  const clear = Object.values(doc.fields).filter((f) => !f.confirmed && f.confidence >= 0.8 && !empty(f.value))
+  const { act, busy } = useCase()
+  const rows = Object.entries(doc.fields)
+  const clear = rows.filter(([, f]) => !f.confirmed && f.confidence >= 0.8 && !empty(f.value))
+  const doubt = rows.filter(([, f]) => !f.confirmed && !clear.some(([, c]) => c.id === f.id))
+  const done = rows.filter(([, f]) => f.confirmed)
+  const [each, setEach] = useState(false)
   const confirmAll = () => act(async () => {
     let fresh
-    for (const f of clear) fresh = await call('PATCH', `/fields/${f.id}`, { value: f.value })
+    for (const [, f] of clear) fresh = await call('PATCH', `/fields/${f.id}`, { value: f.value })
     return fresh!
   })
+  const list = (some: typeof rows) => <ul className="fields">{some.map(([name, f]) => <Row key={f.id + f.confirmed + JSON.stringify(f.value)} name={name} field={f} doc={doc} must={needed.includes(name)} />)}</ul>
   return (
     <section className="paper-check">
-      <div className="title-row">
-        <h2>{t(`paper.${doc.type}${doc.side === 'back' ? '.back' : ''}`)} <span className="soft">{t(`role.${doc.role}`)}</span></h2>
-        <div className="row">
-          {doc.has_image && <button className="quiet small" onClick={() => setWhole(!whole)}>{t(whole ? 'confirm.closer' : 'confirm.fullPaper')}</button>}
-          {clear.length > 1 && <button className="primary small" onClick={confirmAll}>{t('confirm.allRight')}</button>}
-        </div>
-      </div>
+      <h2>{t(`paper.${doc.type}${doc.side === 'back' ? '.back' : ''}`)}</h2>
       {doc.status === 'reading' && <p className="hint" role="status"><Icon name="info" /> {t('confirm.reading')}</p>}
       {doc.error && <p className="hint"><Icon name="info" /> {t(`error.${doc.error}`)}</p>}
       {!doc.has_image && <p className="soft">{t('confirm.noImage')}</p>}
-      {whole && doc.has_image && <PaperCrop id={doc.id} box={null} whole alt={t(`paper.${doc.type}`)} />}
-      {doc.status !== 'reading' && <ul className="fields">{Object.entries(doc.fields).map(([name, f]) => <Row key={f.id + f.confirmed + JSON.stringify(f.value)} name={name} field={f} doc={doc} must={needed.includes(name)} />)}</ul>}
+      {doc.status !== 'reading' && doubt.length > 0 && list(doubt)}
+      {doc.status !== 'reading' && clear.length > 0 && (each ? list(clear) : (
+        <div className="clear-list">
+          {doc.has_image && <PaperCrop id={doc.id} box={null} whole alt={t(`paper.${doc.type}`)} />}
+          <dl>{clear.map(([name, f]) => <div key={name}><dt>{t(`field.${name}`)}</dt><dd>{show(f.value, t)}</dd></div>)}</dl>
+          <div className="row"><button className="primary" disabled={busy} onClick={confirmAll}><Icon name="check" /> {t('confirm.allRight')}</button><button className="quiet" onClick={() => setEach(true)}>{t('common.change')}</button></div>
+        </div>
+      ))}
+      {done.length > 0 && <details><summary><span className="ok"><Icon name="check" /> {t('confirm.doneCount', { n: done.length })}</span></summary>{list(done)}</details>}
     </section>
   )
 }

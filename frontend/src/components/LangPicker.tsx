@@ -1,9 +1,9 @@
 import { byComputer, LANGUAGES, useText, type Lang } from '../i18n'
 
-export function LangPicker() {
+export function LangPicker({ bare = false }: { bare?: boolean }) {
   const { t, lang, setLang } = useText()
   return (
-    <label className="select lang">{t('start.language')}
+    <label className="select lang">{bare ? <span className="hidden">{t('start.language')}</span> : t('start.language')}
       <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>{LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
     </label>
   )

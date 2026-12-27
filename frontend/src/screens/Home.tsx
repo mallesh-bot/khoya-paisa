@@ -24,15 +24,15 @@ export function Home({ go }: { go: Go }) {
   }
   const actions = (
     <div className="row">
-      <button className="primary big" onClick={() => go('/worth', '')}>{t('home.start')}</button>
-      <button className="link" onClick={sample} disabled={busy}>{busy ? t('common.loading') : t('home.sample')}</button>
+      <button className="primary big" onClick={() => go('/start', '')}>{t('home.start')}</button>
+      <button className="quiet big" onClick={sample} disabled={busy}>{busy ? t('common.loading') : t('home.sample')}</button>
     </div>
   )
   return (
     <main className="home">
       <header className="masthead">
         <span>{t('app.name')}</span>
-        <LangPicker />
+        <LangPicker bare />
       </header>
       <ComputerNote />
       <section className="opening">
@@ -64,29 +64,16 @@ export function Home({ go }: { go: Go }) {
         </table>
         <p>{t('names.text')}</p>
       </section>
-      <section className="answer" aria-labelledby="answer">
-        <div>
-          <h2 id="answer">{t('letter.title')}</h2>
-          <p>{t('letter.text')}</p>
-          <p>{t('letter.rest')}</p>
-        </div>
-        {/* Taken from the letter the server really makes for the sample family (draft D5). */}
-        <article className="letter" lang="en">
-          <p>To:<br />BHARAT LOOM MILLS LIMITED<br />Registrar and Share Transfer Agent</p>
-          <p><u>Subject: Name difference, folio K-00417, certificate 08231</u></p>
-          <p>Dear Sir or Madam,</p>
-          <p>The name of the late KONDAPALLI VENKATA RAO is written differently in two papers. Both names belong to the same person.</p>
-          <p>In support, I enclose a self-attested copy of the driving licence, which carries the name KONDAPALLI VENKATA RAO.</p>
-          <p>Yours faithfully,</p>
-          <p className="sign"><span className="remark" lang={lang}>{t('letter.sign')}</span>Kondapalli Arun</p>
-        </article>
+      <section className="how" aria-labelledby="how">
+        <h2 id="how">{t('home.how')}</h2>
+        <ol>{(['camera', 'alert', 'check'] as const).map((icon, i) => <li key={icon}><Icon name={icon} size={34} /><span>{t(`how.${i + 1}`)}</span></li>)}</ol>
+        {actions}
       </section>
       <section className="plain" aria-labelledby="plain">
         <h2 id="plain">{t('home.asked')}</h2>
-        <dl>{[1, 2, 4, 5, 6].map((n) => <div key={n}><dt>{t(`ask.${n}q`)}</dt><dd>{t(`ask.${n}`)}</dd></div>)}</dl>
+        <div>{[1, 2, 4, 5, 6].map((n) => <details key={n}><summary>{t(`ask.${n}q`)}</summary><p>{t(`ask.${n}`)}</p></details>)}</div>
       </section>
-      <section className="closing"><p>{t('home.last')}</p>{actions}</section>
-      <footer><p>{t('home.fiction')} {t('app.disclaimer')}</p></footer>
+      <footer><button className="link" onClick={() => go('/worth', '')}>{t('home.worth')}</button><p>{t('home.fiction')} {t('app.disclaimer')}</p></footer>
     </main>
   )
 }

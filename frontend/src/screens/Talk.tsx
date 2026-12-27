@@ -86,8 +86,8 @@ export function Talk() {
   return (
     <div className="stack">
       <div className="title-row">
-        <div><h1 tabIndex={-1}>{t('talk.title')}</h1><p className="lead">{data.is_sample ? t('talk.sample') : t('talk.lead')}</p></div>
-        <label className="select">{t('talk.speakIn')}
+        <div><h1 tabIndex={-1}>{t('talk.title')}</h1></div>
+        <label className="select"><span className="hidden">{t('talk.speakIn')}</span>
           <select value={speak} onChange={(e) => { const next = e.target.value as Lang; loadLang(next).catch(() => {}).then(() => setSpeak(next)) }} disabled={state !== 'idle'}>{LANGUAGES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select>
         </label>
       </div>
@@ -119,7 +119,7 @@ export function Talk() {
           ))}
           <div className="row between">
             <button className="quiet" disabled={n === 0} onClick={() => move(n - 1)}>{t('common.back')}</button>
-            {n < 4 ? <button className={turns.length ? 'primary' : 'quiet'} onClick={() => move(n + 1)}>{t(turns.length ? 'common.next' : 'common.skip')}</button> : <button className="primary" onClick={() => go('/case/papers')}>{t('talk.done')}</button>}
+            {n < 4 && <button className="quiet" onClick={() => move(n + 1)}>{t(turns.length ? 'common.next' : 'common.skip')}</button>}
           </div>
         </section>
         <aside aria-labelledby="leads">
@@ -132,18 +132,13 @@ export function Talk() {
                 <strong>{x.value}</strong>
                 <q>{x.quote}</q>
                 {x.today && <span className="hint"><Icon name="info" /> {t('talk.today', { name: x.today })}</span>}
-                {x.status === 'kept' ? <span className="ok"><Icon name="check" /> {t('talk.kept')}</span> : (
-                  <span className="row">
-                    <button className="quiet small" onClick={() => act(() => call('PATCH', `/leads/${x.id}`, { status: 'kept' }))}>{t('talk.keep')}</button>
-                    <button className="quiet small" onClick={() => act(() => call('PATCH', `/leads/${x.id}`, { status: 'dismissed' }))}>{t('talk.dismiss')}</button>
-                  </span>
-                )}
+                <button className="link small" onClick={() => act(() => call('PATCH', `/leads/${x.id}`, { status: 'dismissed' }))}>{t('common.remove')}</button>
               </li>
             ))}
           </ul>
-          <button className="link" onClick={() => go('/case/papers')}>{t('talk.done')}</button>
         </aside>
       </div>
+      <div className="bar"><button className={leads.length ? 'primary big' : 'quiet big'} onClick={() => go('/case/papers')}>{t('talk.done')}</button></div>
     </div>
   )
 }

@@ -12,12 +12,12 @@ Open **https://khoya-paisa.onrender.com** and press **See one family's papers**.
 
 ## How it works
 
-**First, is it worth it?** Before any paperwork, the family types the share count and the last closing price and sees an estimate. This runs on their own device. We link to NSE and BSE but don't copy their prices, because NSE's terms don't allow it.
+1. **Photos.** Document AI reads each paper. The family checks the result against the photo, and anything unclear is asked line by line. A grandparent can also answer five questions by speaking in their own language, and company names, places and years become leads.
+2. **Questions.** Is the owner alive, one list to tick, the share price, and the heirs.
+3. **Fix.** Plain, tested rules compare the papers. Each problem comes with the proof, the fix, and the rule behind it.
+4. **Sign.** Editable Word drafts in SEBI's own wording, for a professional to review.
 
-1. **Remember.** A grandparent answers five questions in their own language. Company names, places and spellings become leads.
-2. **Read.** Document AI reads each paper. You confirm every detail beside a picture of where it came from.
-3. **Match.** Plain, tested rules compare the papers. Problems are red, with the proof, the rule and the fix.
-4. **Sign.** You download editable Word drafts in SEBI's own wording, for a professional to review.
+There is also a quick value estimate that runs on the family's own device. We link to NSE and BSE but don't copy their prices, because NSE's terms don't allow it.
 
 **AI reads, rules decide, people confirm.** No AI output can reach a legal form until a person has confirmed it, and no AI decides whether names match.
 

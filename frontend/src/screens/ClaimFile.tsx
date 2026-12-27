@@ -45,10 +45,10 @@ export function ClaimFile() {
         </ul>
         {data.ready && <aside><h2>{t('file.sign')}</h2><ol className="signing">{[1, 2, 3, 4].map((n) => <li key={n}>{t(`file.next${n}`)}</li>)}</ol></aside>}
       </div>
-      <section className="delete stack tight">
-        <h2>{t('file.delete')}</h2><p>{t('file.deleteText')}</p>
-        {asking ? <div className="row"><button className="danger" onClick={remove}>{t('file.deleteSure')}</button><button className="quiet" onClick={() => setAsking(false)}>{t('file.deleteNo')}</button></div> : <button className="quiet self-start" onClick={() => setAsking(true)}>{t('file.delete')}</button>}
-      </section>
+      <details className="delete"><summary>{t('file.delete')}</summary>
+        <p>{t('file.deleteText')}</p>
+        {asking ? <div className="row"><button className="danger" onClick={remove}>{t('file.deleteSure')}</button><button className="quiet" onClick={() => setAsking(false)}>{t('file.deleteNo')}</button></div> : <button className="quiet" onClick={() => setAsking(true)}>{t('file.delete')}</button>}
+      </details>
     </div>
   )
 }

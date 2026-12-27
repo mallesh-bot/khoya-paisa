@@ -15,6 +15,8 @@ import { Worth } from './screens/Worth'
 
 const STEPS = { talk: Talk, papers: Papers, confirm: Confirm, questions: Questions, match: Match, file: ClaimFile }
 type Step = keyof typeof STEPS
+/** What people see: four steps. Talking and checking belong to the photos. */
+const SHOWN: [string, Step, Step[]][] = [['photos', 'papers', ['papers', 'talk', 'confirm']], ['questions', 'questions', ['questions']], ['match', 'match', ['match']], ['file', 'file', ['file']]]
 
 export function App({ start }: { start: Lang }) {
   const [path, setPath] = useState(location.pathname)
@@ -116,8 +118,7 @@ function Case({ step, go, lang }: { step: Step; go: Go; lang: Lang }) {
   const t = (key: string) => translate(lang, key)
   if (broken) return <Missing go={go} lang={lang} code={broken} />
   const Screen = STEPS[step]
-  const names = Object.keys(STEPS) as Step[]
-  const at = names.indexOf(step)
+  const at = SHOWN.findIndex(([, , inside]) => inside.includes(step))
   return (
     <>
       <a className="skip" href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus() }}>{t('nav.skip')}</a>
@@ -125,14 +126,13 @@ function Case({ step, go, lang }: { step: Step; go: Go; lang: Lang }) {
         <button className="brand" onClick={() => go('/', '')}><img src="/favicon.svg" alt="" width="28" height="28" />{t('app.name')}</button>
         <nav aria-label={t('nav.steps')}>
           <ol>
-            {names.map((name, i) => (
-              <li key={name} className={i < at ? 'past' : ''}><button aria-current={name === step ? 'step' : undefined} onClick={() => go(`/case/${name}`)}><span className="num">{i + 1}</span><span className="name">{t(`step.${name}`)}</span></button></li>
+            {SHOWN.map(([name, first], i) => (
+              <li key={name} className={i < at ? 'past' : ''}><button aria-current={i === at ? 'step' : undefined} onClick={() => go(`/case/${first}`)}>{t(`step.${name}`)}</button></li>
             ))}
           </ol>
-          <p className="where" aria-hidden="true">{translate(lang, 'nav.where', { n: at + 1, total: names.length })}: <strong>{t(`step.${step}`)}</strong></p>
         </nav>
       </header>
-      {data?.is_sample && <p className="sample-note"><Icon name="info" /> {t('sample.banner')} {step === 'match' && !data.ready && t('sample.try')}</p>}
+      {data?.is_sample && <p className="sample-note">{t('sample.banner')}</p>}
       <main id="content" tabIndex={-1}>
         {error && <p className="error" role="alert"><Icon name="alert" /> {t(error)}<button className="quiet small" onClick={() => setError(undefined)}>{t('common.close')}</button></p>}
         {data ? <CaseContext value={{ data, busy, act, fail, go }}><Screen /></CaseContext> : <div className="skeleton" role="status" aria-label={t('common.loading')}><i /><i /><i /></div>}

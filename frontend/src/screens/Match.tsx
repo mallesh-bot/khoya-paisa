@@ -38,11 +38,9 @@ export function Match() {
       <div className={`verdict ${data.ready ? 'ready' : ''}`}>
         <div>
           <h1 tabIndex={-1} aria-live="polite">{data.ready ? t('match.ready') : data.open_items === 1 ? t('match.one') : t('match.many', { n: data.open_items })}</h1>
-          <p>{data.ready ? t('match.readyText') : t(`route.${data.route.code}`)}{!data.ready && data.route.reason ? `: ${t(data.route.code === 'PROFESSIONAL' ? `reason.${data.route.reason}` : `q.${data.route.reason}`)}` : ''}</p>
-          {data.route.value_paise && <p className="soft">{data.ready && `${t(`route.${data.route.code}`)} · `}{t('match.value', { value: rupees(data.route.value_paise) })}</p>}
-          {!data.ready && <p className="how-to">{t('match.how')}</p>}
+          {data.ready ? <p>{t('match.readyText')}</p> : data.route.code === 'PROFESSIONAL' && <p>{t('route.PROFESSIONAL')}: {t(`reason.${data.route.reason}`)}</p>}
+          {data.route.value_paise && <p className="soft">{t('match.value', { value: rupees(data.route.value_paise) })}</p>}
         </div>
-        {data.ready && <button className="primary big" onClick={() => go('/case/file')}>{t('match.toFile')} <Icon name="arrow" /></button>}
       </div>
       {current && <Board item={current} />}
       {main.length > 0 && (
@@ -50,8 +48,9 @@ export function Match() {
           {main.map((i) => <Line key={i.key} item={i} open={i.key === current?.key} onPick={() => show(i.key)} onNext={next && i.done ? () => show(next.key) : undefined} />)}
         </ol>
       )}
-      {advice.length > 0 && <section className="stack tight"><h2>{t('match.advice')}</h2>{advice.map((i) => <div className="advice" key={i.key}><Icon name="info" /><div><strong>{t(`${i.code}.title`)}</strong><p>{t(`${i.code}.say`)}</p></div></div>)}</section>}
-      {good.length > 0 && <section className="stack tight"><h2>{t('match.right')}</h2><ul className="good">{good.map((i) => <li key={i.key}><button onClick={() => show(i.key)}><Icon name="check" /> <Title item={i} /></button></li>)}</ul></section>}
+      {advice.length > 0 && <details><summary>{t('match.advice')}</summary>{advice.map((i) => <div className="advice" key={i.key}><Icon name="info" /><div><strong>{t(`${i.code}.title`)}</strong><p>{t(`${i.code}.say`)}</p></div></div>)}</details>}
+      {good.length > 0 && <details><summary>{t('match.right', { n: good.length })}</summary><ul className="good">{good.map((i) => <li key={i.key}><button onClick={() => show(i.key)}><Icon name="check" /> <Title item={i} /></button></li>)}</ul></details>}
+      {data.ready && <div className="bar"><button className="primary big" onClick={() => go('/case/file')}>{t('match.toFile')} <Icon name="arrow" /></button></div>}
     </div>
   )
 }
@@ -107,16 +106,15 @@ function Line({ item, open, onPick, onNext }: { item: Item; open: boolean; onPic
       <button className="item-head" aria-expanded={open} onClick={onPick}>
         <span className="badge"><Icon name={item.done ? 'check' : item.severity === 'BLOCK' ? 'stop' : 'alert'} size={26} /></span>
         <span className="item-title"><Title item={item} /></span>
-        {item.name_class && item.code !== 'NAME_OK' && <span className="tag">{item.reviewed ? t('match.decided') : t(`class.${item.name_class}`)}</span>}
       </button>
       {open && (
         <div className="item-body">
-          {item.reasons && item.reasons.length > 0 && <ul className="why">{item.reasons.map((r) => <li key={r}>{t(`why.${r}`)}</li>)}</ul>}
           {item.reason && <p><strong>{t(item.code === 'R21' ? `reason.${item.reason}` : `q.${item.reason}`)}</strong></p>}
           {item.code === 'R17' && item.value && <p><strong className="typed">{item.value}</strong></p>}
           {!item.done && <p>{t(`${item.code}.say`)}</p>}
-          <div className="row">{!item.done && <Listen id={`${item.code}.say`} />}{item.source && <span className="source"><Icon name="info" /> {t('match.rule')}: {item.source}</span>}</div>
           {!item.done && <Fix item={item} />}
+          {!item.done && <Listen id={`${item.code}.say`} />}
+          {(item.source || !!item.reasons?.length) && <details><summary>{t('match.why')}</summary>{item.name_class && item.code !== 'NAME_OK' && <p><strong>{item.reviewed ? t('match.decided') : t(`class.${item.name_class}`)}</strong></p>}{item.reasons?.map((r) => <p key={r}>{t(`why.${r}`)}</p>)}{item.source && <p className="soft">{t('match.rule')}: {item.source}</p>}</details>}
           {item.done && onNext && <button className="quiet self-start" onClick={onNext}>{t('common.next')} <Icon name="arrow" /></button>}
         </div>
       )}
@@ -145,7 +143,6 @@ function Fix({ item }: { item: Item }) {
           {item.counted && <button className="primary" disabled={busy} onClick={() => setShares(item.counted!)}>{t('match.itIs', { n: item.counted })}</button>}
           {typing ? <form className="row" onSubmit={(e) => { e.preventDefault(); if (Number(number) > 0) setShares(Number(number)) }}><input className="short" aria-label={t('field.number_of_shares')} autoFocus inputMode="numeric" value={number} onChange={(e) => setNumber(e.target.value.replace(/\D/g, ''))} /><button className="quiet">{t('common.save')}</button></form>
             : <button className="quiet" onClick={() => setTyping(true)}>{t('match.otherNumber')}</button>}
-          {to('/case/confirm', 'match.goConfirm', false)}
         </div>
       )
     case 'R05':
